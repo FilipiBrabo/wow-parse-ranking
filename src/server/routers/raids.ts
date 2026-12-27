@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 
-import { db } from '../../database/drizzle/db';
-import { partition, raid } from '../../database/drizzle/schema';
+import { db } from '../../database/sqlite/db';
+import { partition, raid } from '../../database/sqlite/schema';
 import { publicProcedure, router } from '../trpc';
 
 export const raidsRouter = router({

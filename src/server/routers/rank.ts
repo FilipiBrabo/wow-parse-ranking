@@ -1,14 +1,14 @@
-import { and, desc, eq, ilike, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, like, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
-import { db } from '../../database/drizzle/db';
+import { db } from '../../database/sqlite/db';
 import {
   character,
   encounter,
   guild,
   raid,
   ranking,
-} from '../../database/drizzle/schema';
+} from '../../database/sqlite/schema';
 import { publicProcedure, router } from '../trpc';
 
 export const rankRouter = router({
@@ -85,7 +85,7 @@ export const rankRouter = router({
               isNotNull(ranking.todayPercent),
               eq(character.isBrazilian, true),
               inArray(encounter.id, encounterIds),
-              input.class ? ilike(character.class, input.class) : undefined,
+              input.class ? like(character.class, input.class) : undefined,
               input.guildId ? eq(guild.id, input.guildId) : undefined,
               input.partition
                 ? eq(ranking.partition, input.partition)
@@ -106,7 +106,7 @@ export const rankRouter = router({
           lastRankUpdate: rankedSpecs.characterLastRankUpdate,
           class: rankedSpecs.characterClass,
           spec: rankedSpecs.spec,
-          todayPercent: sql<string>`ROUND(${rankedSpecs.avgTodayPercent}, 2)`,
+          todayPercent: sql<number>`ROUND(${rankedSpecs.avgTodayPercent}, 2)`,
           rank: sql<number>`CAST(DENSE_RANK() OVER (ORDER BY MAX(${rankedSpecs.avgTodayPercent}) DESC) AS INT)`.mapWith(
             Number
           ),
@@ -117,7 +117,7 @@ export const rankRouter = router({
         .where(
           and(
             eq(rankedSpecs.specRank, 1),
-            input.spec ? ilike(rankedSpecs.spec, input.spec) : undefined
+            input.spec ? like(rankedSpecs.spec, input.spec) : undefined
           )
         )
         .groupBy(
@@ -158,7 +158,7 @@ export const rankRouter = router({
 
           return {
             ...bestRank,
-            todayPercent: String(todayPercent),
+            todayPercent: todayPercent.toFixed(2),
           };
         }
       );
