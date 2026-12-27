@@ -7,6 +7,7 @@ import {
   character as characterTable,
   guild as guildTable,
 } from '../../database/drizzle/schema';
+import { IS_READ_ONLY } from '../constants';
 import { getGuildReportsQuery } from '../gql-queries';
 import { publicProcedure, router } from '../trpc';
 import { WclGuildReportsResponse } from '../types';
@@ -17,6 +18,8 @@ export type Guild = NonNullable<Awaited<ReturnType<typeof getGuildToUpdate>>>;
 
 export const guildsRouter = router({
   updateCharacters: publicProcedure.query(async () => {
+    if (IS_READ_ONLY) return [];
+
     const guild = await getGuildToUpdate();
 
     if (!guild) return;

@@ -7,6 +7,7 @@ import {
   partition,
   ranking,
 } from '../../database/drizzle/schema';
+import { IS_READ_ONLY } from '../constants';
 import { getWclCharacterRankingsQuery } from '../gql-queries';
 import { publicProcedure, router } from '../trpc';
 import { WclCharacterRankingsResponse } from '../types';
@@ -20,6 +21,8 @@ export type EncounterWithRankings = Awaited<
 
 export const charactersRouter = router({
   updateRanks: publicProcedure.query(async () => {
+    if (IS_READ_ONLY) return [];
+
     const charactersToUpdate = await getCharactersToUpdate();
 
     const activeEncounters = await getActiveEncounters();

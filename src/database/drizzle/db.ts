@@ -10,7 +10,7 @@ declare global {
 }
 
 const envSchema = z.object({
-  DATABASE_URL: z.string(),
+  DATABASE_URL: z.string().default(''),
   NODE_ENV: z.string(),
 });
 

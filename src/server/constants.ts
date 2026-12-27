@@ -1,3 +1,6 @@
+// Rankings are served from a read-only SQLite file, so update endpoints are disabled.
+export const IS_READ_ONLY: boolean = true;
+
 export const CLASS_BY_WCL_CLASS_ID: Record<number, string> = {
   1: 'Death Knight',
   2: 'Druid',
